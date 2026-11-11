@@ -1,0 +1,295 @@
+{
+  "chapter": 14,
+  "title": "Network Incident Context Server",
+  "concept": "Server Runtime, Error Handling and Observability",
+  "domain": "Telecommunications",
+  "policy": "Define error taxonomy, structured logs, traces, metrics, health probes, graceful shutdown and dependency timeouts.",
+  "entities": [
+    "Network element",
+    "alarm",
+    "service",
+    "change",
+    "trace",
+    "error category"
+  ],
+  "capabilities": [
+    {
+      "name": "alarm_lookup",
+      "description": "Retrieve an alarm by identifier or list all alarms for an authorized network element.",
+      "server": "primary",
+      "output_model": "AlarmLookupResult",
+      "parameter_schema": {"type": "object", "properties": {"alarm_id": {"type": "string", "default": "", "maxLength": 64}}, "additionalProperties": false},
+      "example_parameters": {"alarm_id": ""}
+    },
+    {
+      "name": "topology_resource",
+      "description": "Return the authorized network element's typed topology nodes and links.",
+      "server": "primary",
+      "output_model": "TopologyResult",
+      "parameter_schema": {"type": "object", "properties": {}, "additionalProperties": false},
+      "example_parameters": {}
+    },
+    {
+      "name": "change_correlation",
+      "description": "Correlate alarms and changes on the same element within a caller-selected time window.",
+      "server": "primary",
+      "output_model": "ChangeCorrelationResult",
+      "parameter_schema": {"type": "object", "properties": {"window_minutes": {"type": "integer", "default": 15, "minimum": 1, "maximum": 120}}, "additionalProperties": false},
+      "example_parameters": {"window_minutes": 15}
+    },
+    {
+      "name": "diagnostic_tool",
+      "description": "Summarize synthetic incident state from alarms and time-bounded change correlations; no remediation is issued.",
+      "server": "primary",
+      "output_model": "DiagnosticResult",
+      "parameter_schema": {"type": "object", "properties": {"window_minutes": {"type": "integer", "default": 15, "minimum": 1, "maximum": 120}}, "additionalProperties": false},
+      "example_parameters": {"window_minutes": 15}
+    },
+    {
+      "name": "health_and_metrics",
+      "description": "Return bounded synthetic health counts and optional topology-link count for an authorized network element.",
+      "server": "primary",
+      "output_model": "HealthMetricsResult",
+      "parameter_schema": {"type": "object", "properties": {"include_topology": {"type": "boolean", "default": true}}, "additionalProperties": false},
+      "example_parameters": {"include_topology": true}
+    }
+  ],
+  "servers": [
+    "primary"
+  ],
+  "read_only": true,
+  "workflow": "network-review",
+  "records": [
+    {
+      "id": "21700723-68f0-4aba-8d98-b18825414797",
+      "workspace": "workspace-east",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Network element / synthetic alpha",
+      "kind": "Network element",
+      "data": {
+        "alarms": [
+          {
+            "id": "AL-101",
+            "element": "edge-router",
+            "minute": 80
+          }
+        ],
+        "changes": [
+          {
+            "id": "CHG-201",
+            "element": "edge-router",
+            "minute": 74
+          }
+        ],
+        "topology": [
+          {
+            "from": "access",
+            "to": "edge-router"
+          },
+          {
+            "from": "edge-router",
+            "to": "core"
+          }
+        ]
+      }
+    },
+    {
+      "id": "f0f9e51c-aebd-4721-88ed-a462e738da94",
+      "workspace": "workspace-east",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Network element / synthetic beta",
+      "kind": "Network element",
+      "data": {
+        "alarms": [
+          {
+            "id": "AL-101",
+            "element": "edge-router",
+            "minute": 80
+          }
+        ],
+        "changes": [
+          {
+            "id": "CHG-201",
+            "element": "edge-router",
+            "minute": 74
+          }
+        ],
+        "topology": [
+          {
+            "from": "access",
+            "to": "edge-router"
+          },
+          {
+            "from": "edge-router",
+            "to": "core"
+          }
+        ]
+      }
+    },
+    {
+      "id": "21f0b358-ae3a-4cfd-a069-230a4fc86396",
+      "workspace": "workspace-west",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Network element / synthetic alpha",
+      "kind": "Network element",
+      "data": {
+        "alarms": [
+          {
+            "id": "AL-101",
+            "element": "edge-router",
+            "minute": 80
+          }
+        ],
+        "changes": [
+          {
+            "id": "CHG-201",
+            "element": "edge-router",
+            "minute": 74
+          }
+        ],
+        "topology": [
+          {
+            "from": "access",
+            "to": "edge-router"
+          },
+          {
+            "from": "edge-router",
+            "to": "core"
+          }
+        ]
+      }
+    },
+    {
+      "id": "74c7728a-8fc4-40ec-ad4a-07a4c0750e66",
+      "workspace": "workspace-west",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Network element / synthetic beta",
+      "kind": "Network element",
+      "data": {
+        "alarms": [
+          {
+            "id": "AL-101",
+            "element": "edge-router",
+            "minute": 80
+          }
+        ],
+        "changes": [
+          {
+            "id": "CHG-201",
+            "element": "edge-router",
+            "minute": 74
+          }
+        ],
+        "topology": [
+          {
+            "from": "access",
+            "to": "edge-router"
+          },
+          {
+            "from": "edge-router",
+            "to": "core"
+          }
+        ]
+      }
+    }
+  ],
+  "example_parameters": {},
+  "denied_parameters": null,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "alarm_id": {"type": "string", "default": "", "maxLength": 64},
+      "window_minutes": {"type": "integer", "default": 15, "minimum": 1, "maximum": 120},
+      "include_topology": {"type": "boolean", "default": true}
+    },
+    "additionalProperties": false
+  },
+  "record_schema": {
+    "type": "object",
+    "properties": {
+      "alarms": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "element": {
+              "type": "string"
+            },
+            "minute": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "element",
+            "minute"
+          ]
+        }
+      },
+      "changes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "element": {
+              "type": "string"
+            },
+            "minute": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "element",
+            "minute"
+          ]
+        }
+      },
+      "topology": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
+        }
+      }
+    },
+    "required": [
+      "alarms",
+      "changes",
+      "topology"
+    ]
+  },
+  "ui_port": 5187,
+  "api_port": 8014,
+  "accent": "#365f88",
+  "personas": [
+    "NOC engineer",
+    "service owner",
+    "SRE"
+  ],
+  "limitations": [
+    "Synthetic fixtures only; no external-system operation, professional decision or compliance certification.",
+    "Public local demo identities are not production authentication."
+  ]
+}
